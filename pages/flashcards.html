@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards - AI Study Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #6366f1;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --subtext: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 20px rgba(79,70,229,0.10);
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        body.dark {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --subtext: #94a3b8;
+            --border: #334155;
+            --shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.3s; }
+
+        /* HEADER */
+        .header {
+            background: var(--card);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-left { display: flex; align-items: center; gap: 0.75rem; }
+        .back-btn {
+            background: var(--bg);
+            border: none;
+            border-radius: 10px;
+            padding: 0.5rem 0.9rem;
+            cursor: pointer;
+            color: var(--text);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .back-btn:hover { background: var(--primary); color: #fff; }
+        .page-title { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+
+        .container { max-width: 860px; margin: 0 auto; padding: 1.5rem; }
+
+        /* TABS */
+        .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; background: var(--card); padding: 0.5rem; border-radius: 14px; box-shadow: var(--shadow); }
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            border-radius: 10px;
+            padding: 0.6rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--subtext);
+            transition: all 0.2s;
+        }
+        .tab-btn.active { background: var(--primary); color: #fff; }
+
+        /* SECTION CARD */
+        .section-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1.3rem 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+        .section-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
+
+        /* FORM */
+        .add-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+        @media (max-width: 580px) { .add-form { grid-template-columns: 1fr; } .weekly-cols { grid-template-columns: repeat(4, 1fr) !important; } }
+        .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+        .form-group label { font-size: 0.78rem; font-weight: 500; color: var(--subtext); }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 0.55rem 0.85rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s;
+            resize: vertical;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+        .form-full { grid-column: 1 / -1; }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0.65rem 1.4rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 0.6rem 1.2rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* SUBJECT FILTER */
+        .filter-row {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+            align-items: center;
+        }
+        .filter-chip {
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 0.3rem 0.9rem;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+        }
+        .filter-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        /* FLASHCARD GRID */
+        .fc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        /* 3D FLIP CARD */
+        .fc-wrapper { perspective: 1000px; height: 180px; cursor: pointer; }
+        .fc-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .fc-wrapper.flipped .fc-inner { transform: rotateY(180deg); }
+        .fc-front, .fc-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            text-align: center;
+        }
+        .fc-front {
+            background: var(--card);
+            border: 2px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        .fc-back {
+            background: var(--primary);
+            color: #fff;
+            transform: rotateY(180deg);
+        }
+        .fc-subject-tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            background: rgba(79,70,229,0.12);
+            color: var(--primary);
+            border-radius: 20px;
+            padding: 2px 8px;
+        }
+        .fc-front .fc-subject-tag { }
+        .fc-back .fc-subject-tag { background: rgba(255,255,255,0.25); color: #fff; }
+        .fc-question { font-size: 0.9rem; font-weight: 600; line-height: 1.4; }
+        .fc-answer { font-size: 0.85rem; line-height: 1.5; }
+        .fc-hint { font-size: 0.7rem; color: var(--subtext); margin-top: 0.5rem; }
+        .fc-back .fc-hint { color: rgba(255,255,255,0.7); }
+        .fc-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            gap: 0.4rem;
+        }
+        .fc-delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: none;
+            border: none;
+            color: var(--subtext);
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 2px 5px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .fc-delete-btn:hover { background: var(--danger); color: #fff; }
+
+        /* STUDY MODE */
+        .study-mode { display: none; }
+        .study-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+        .study-header h3 { font-size: 1rem; font-weight: 600; }
+        .study-progress-bar {
+            background: var(--border);
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        .study-progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 10px;
+            transition: width 0.4s;
+        }
+        .study-card-area { display: flex; justify-content: center; margin-bottom: 1.5rem; }
+        .study-card-wrapper { perspective: 1000px; width: 100%; max-width: 480px; height: 280px; cursor: pointer; }
+        .study-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .study-card-wrapper.flipped .study-card-inner { transform: rotateY(180deg); }
+        .sc-front, .sc-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+        .sc-front {
+            background: var(--card);
+            box-shadow: 0 8px 40px rgba(79,70,229,0.15);
+            border: 2px solid var(--border);
+        }
+        .sc-back { background: var(--primary); color: #fff; transform: rotateY(180deg); box-shadow: 0 8px 40px rgba(79,70,229,0.3); }
+        .sc-label { font-size: 0.75rem; font-weight: 600; color: var(--subtext); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.75rem; }
+        .sc-back .sc-label { color: rgba(255,255,255,0.7); }
+        .sc-text { font-size: 1.1rem; font-weight: 600; line-height: 1.5; }
+        .sc-tap-hint { font-size: 0.75rem; color: var(--subtext); margin-top: 1rem; }
+        .sc-back .sc-tap-hint { color: rgba(255,255,255,0.6); }
+        .study-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+        .btn-success { background: var(--success); color: #fff; border: none; border-radius: 10px; padding: 0.65rem 1.4rem; font-family: 'Poppins', sans-serif; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+        .btn-success:hover { opacity: 0.85; }
+        .btn-danger { background: var(--danger); color: #fff; border: none; border-radius: 10px; padding: 0.65rem 1.4rem; font-family: 'Poppins', sans-serif; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+        .btn-danger:hover { opacity: 0.85; }
+        .study-stats-row { display: flex; gap: 1rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap; }
+        .study-stat-chip { background: var(--bg); border-radius: 10px; padding: 0.4rem 1rem; font-size: 0.8rem; font-weight: 500; color: var(--subtext); }
+
+        .empty-msg { text-align: center; color: var(--subtext); font-size: 0.88rem; padding: 2rem 0; }
+
+        .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--primary); color: #fff; border-radius: 12px; padding: 0.85rem 1.2rem; box-shadow: 0 8px 30px rgba(79,70,229,0.35); font-size: 0.88rem; font-weight: 500; z-index: 9999; opacity: 0; transform: translateY(20px); transition: all 0.3s; max-width: 320px; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <button class="back-btn" onclick="history.back()">&#8592; Back</button>
+            <span class="page-title">Flashcards</span>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+            <button class="btn-secondary" onclick="startStudy()" id="studyBtn" style="padding:0.45rem 1rem; font-size:0.82rem;">Study Mode</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('library', this)">My Library</button>
+            <button class="tab-btn" onclick="switchTab('create', this)">Create Card</button>
+        </div>
+
+        <!-- CREATE TAB -->
+        <div id="tab-create" style="display:none">
+            <div class="section-card">
+                <h3>Create New Flashcard</h3>
+                <div class="add-form">
+                    <div class="form-group">
+                        <label>Subject / Category</label>
+                        <input type="text" id="fcSubject" placeholder="e.g. Math, Biology, History...">
+                    </div>
+                    <div class="form-group">
+                        <label>Difficulty</label>
+                        <select id="fcDifficulty">
+                            <option value="easy">Easy</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+                    <div class="form-group form-full">
+                        <label>Question (Front)</label>
+                        <textarea id="fcQuestion" rows="3" placeholder="What is the powerhouse of the cell?"></textarea>
+                    </div>
+                    <div class="form-group form-full">
+                        <label>Answer (Back)</label>
+                        <textarea id="fcAnswer" rows="3" placeholder="The mitochondria..."></textarea>
+                    </div>
+                    <div class="form-full" style="display:flex; gap:0.75rem;">
+                        <button class="btn-primary" onclick="addCard()">Add Flashcard</button>
+                        <button class="btn-secondary" onclick="switchTabById('library')">View Library</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LIBRARY TAB -->
+        <div id="tab-library">
+            <!-- STUDY MODE -->
+            <div class="study-mode section-card" id="studyModePanel">
+                <div class="study-header">
+                    <h3>Study Mode</h3>
+                    <button class="btn-secondary" onclick="exitStudy()" style="padding:0.4rem 0.9rem; font-size:0.8rem;">Exit</button>
+                </div>
+                <div class="study-progress-bar">
+                    <div class="study-progress-fill" id="studyProgressFill" style="width:0%"></div>
+                </div>
+                <div class="study-card-area">
+                    <div class="study-card-wrapper" id="studyCard" onclick="flipStudyCard()">
+                        <div class="study-card-inner" id="studyCardInner">
+                            <div class="sc-front">
+                                <div class="sc-label">Question</div>
+                                <div class="sc-text" id="scQuestion">No cards available.</div>
+                                <div class="sc-tap-hint">Tap to reveal answer</div>
+                            </div>
+                            <div class="sc-back">
+                                <div class="sc-label">Answer</div>
+                                <div class="sc-text" id="scAnswer"></div>
+                                <div class="sc-tap-hint">How did you do?</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="study-actions">
+                    <button class="btn-danger" onclick="rateCard('hard')">Needs Work</button>
+                    <button class="btn-secondary" onclick="rateCard('ok')">OK</button>
+                    <button class="btn-success" onclick="rateCard('easy')">Got It!</button>
+                </div>
+                <div class="study-stats-row">
+                    <div class="study-stat-chip">Card <span id="studyIdx">1</span> of <span id="studyTotal">0</span></div>
+                    <div class="study-stat-chip" style="color:var(--success)">Got It: <span id="studyGot">0</span></div>
+                    <div class="study-stat-chip" style="color:var(--danger)">Needs Work: <span id="studyNeedsWork">0</span></div>
+                </div>
+            </div>
+
+            <!-- FILTER ROW -->
+            <div class="filter-row" id="filterRow">
+                <span style="font-size:0.8rem; font-weight:500; color:var(--subtext)">Filter:</span>
+                <div class="filter-chip active" onclick="filterCards('All', this)">All</div>
+            </div>
+
+            <!-- CARD GRID -->
+            <div class="fc-grid" id="fcGrid">
+                <div class="empty-msg" style="grid-column:1/-1">No flashcards yet. Create your first one!</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+
+        let cards = JSON.parse(localStorage.getItem('flashcards') || '[]');
+        let activeFilter = 'All';
+        let studyDeck = [];
+        let studyIndex = 0;
+        let studyGot = 0;
+        let studyNeedsWork = 0;
+        let studyFlipped = false;
+
+        function saveCards() { localStorage.setItem('flashcards', JSON.stringify(cards)); }
+
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tab-create').style.display = tab === 'create' ? 'block' : 'none';
+            document.getElementById('tab-library').style.display = tab === 'library' ? 'block' : 'none';
+        }
+
+        function switchTabById(tab) {
+            const btns = document.querySelectorAll('.tab-btn');
+            btns[0].classList.toggle('active', tab === 'library');
+            btns[1].classList.toggle('active', tab === 'create');
+            document.getElementById('tab-create').style.display = tab === 'create' ? 'block' : 'none';
+            document.getElementById('tab-library').style.display = tab === 'library' ? 'block' : 'none';
+        }
+
+        function addCard() {
+            const subject = document.getElementById('fcSubject').value.trim() || 'General';
+            const difficulty = document.getElementById('fcDifficulty').value;
+            const question = document.getElementById('fcQuestion').value.trim();
+            const answer = document.getElementById('fcAnswer').value.trim();
+            if (!question || !answer) { showToast('Please fill in question and answer!'); return; }
+
+            cards.push({ id: Date.now(), subject, difficulty, question, answer, score: 0, reviews: 0, nextReview: Date.now() });
+            saveCards();
+            renderGrid();
+            renderFilterChips();
+            document.getElementById('fcQuestion').value = '';
+            document.getElementById('fcAnswer').value = '';
+            showToast('Flashcard added!');
+            switchTabById('library');
+        }
+
+        function deleteCard(id) {
+            cards = cards.filter(c => c.id !== id);
+            saveCards();
+            renderGrid();
+            renderFilterChips();
+        }
+
+        function renderFilterChips() {
+            const subjects = ['All', ...new Set(cards.map(c => c.subject))];
+            const row = document.getElementById('filterRow');
+            row.innerHTML = '<span style="font-size:0.8rem; font-weight:500; color:var(--subtext)">Filter:</span>' +
+                subjects.map(s => `<div class="filter-chip ${s === activeFilter ? 'active' : ''}" onclick="filterCards('${s}', this)">${s}</div>`).join('');
+        }
+
+        function filterCards(subject, el) {
+            activeFilter = subject;
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            renderGrid();
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('fcGrid');
+            const filtered = activeFilter === 'All' ? cards : cards.filter(c => c.subject === activeFilter);
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="empty-msg" style="grid-column:1/-1">No flashcards in this category.</div>';
+                return;
+            }
+            grid.innerHTML = filtered.map(c => `
+                <div class="fc-wrapper" onclick="flipCard(this)" id="fc-${c.id}">
+                    <div class="fc-inner">
+                        <div class="fc-front">
+                            <span class="fc-subject-tag">${c.subject}</span>
+                            <button class="fc-delete-btn" onclick="event.stopPropagation(); deleteCard(${c.id})">X</button>
+                            <div class="fc-question">${c.question}</div>
+                            <div class="fc-hint">Tap to reveal</div>
+                        </div>
+                        <div class="fc-back">
+                            <span class="fc-subject-tag">${c.difficulty}</span>
+                            <div class="fc-answer">${c.answer}</div>
+                            <div class="fc-hint">Reviews: ${c.reviews}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipCard(el) { el.classList.toggle('flipped'); }
+
+        // --- STUDY MODE ---
+        function startStudy() {
+            const filtered = activeFilter === 'All' ? cards : cards.filter(c => c.subject === activeFilter);
+            if (filtered.length === 0) { showToast('No cards to study!'); return; }
+            studyDeck = [...filtered].sort((a, b) => a.nextReview - b.nextReview);
+            studyIndex = 0;
+            studyGot = 0;
+            studyNeedsWork = 0;
+            document.getElementById('studyModePanel').style.display = 'block';
+            document.getElementById('studyBtn').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            loadStudyCard();
+        }
+
+        function exitStudy() {
+            document.getElementById('studyModePanel').style.display = 'none';
+            document.getElementById('studyBtn').style.display = 'inline-block';
+        }
+
+        function loadStudyCard() {
+            if (studyIndex >= studyDeck.length) {
+                document.getElementById('scQuestion').textContent = 'Session complete! Great work!';
+                document.getElementById('scAnswer').textContent = '';
+                document.getElementById('studyIdx').textContent = studyDeck.length;
+                updateStudyProgress();
+                return;
+            }
+            const c = studyDeck[studyIndex];
+            document.getElementById('scQuestion').textContent = c.question;
+            document.getElementById('scAnswer').textContent = c.answer;
+            document.getElementById('studyIdx').textContent = studyIndex + 1;
+            document.getElementById('studyTotal').textContent = studyDeck.length;
+            document.getElementById('studyCard').classList.remove('flipped');
+            studyFlipped = false;
+            updateStudyProgress();
+        }
+
+        function flipStudyCard() {
+            document.getElementById('studyCard').classList.toggle('flipped');
+            studyFlipped = !studyFlipped;
+        }
+
+        function rateCard(rating) {
+            if (studyIndex >= studyDeck.length) return;
+            const c = studyDeck[studyIndex];
+            const cardRef = cards.find(x => x.id === c.id);
+            if (cardRef) {
+                cardRef.reviews++;
+                if (rating === 'easy') { cardRef.score += 2; cardRef.nextReview = Date.now() + 86400000 * 3; }
+                else if (rating === 'ok') { cardRef.score += 1; cardRef.nextReview = Date.now() + 86400000; }
+                else { cardRef.nextReview = Date.now() + 3600000; }
+                saveCards();
+            }
+            if (rating === 'easy') studyGot++;
+            else if (rating === 'hard') studyNeedsWork++;
+
+            document.getElementById('studyGot').textContent = studyGot;
+            document.getElementById('studyNeedsWork').textContent = studyNeedsWork;
+            studyIndex++;
+            loadStudyCard();
+        }
+
+        function updateStudyProgress() {
+            const pct = studyDeck.length ? Math.round((studyIndex / studyDeck.length) * 100) : 0;
+            document.getElementById('studyProgressFill').style.width = pct + '%';
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // --- INIT ---
+        renderGrid();
+        renderFilterChips();
+    </script>
+</body>
+</html>

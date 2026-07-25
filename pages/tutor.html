@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tutor - AI Study Assistant</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://js.puter.com/v2/"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">🤖 <span>AI Tutor</span></div>
+        <button onclick="window.location.href='../index.html'">Back to Dashboard</button>
+    </header>
+
+    <main class="container" style="max-width: 700px; margin: 20px auto;">
+        <div class="card" style="height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;" id="chatBox">
+            <div style="background: #1e3a8a; color: #fff; padding: 10px; border-radius: 8px; max-width: 80%; align-self: flex-start;">
+                <strong>AI Tutor:</strong> Hello! Ask me any study question or ask for explanations on complex topics.
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <input type="text" id="userInput" placeholder="Type your question..." style="flex: 1; padding: 10px;">
+            <button id="sendBtn">Send</button>
+        </div>
+    </main>
+
+    <script>
+        const chatBox = document.getElementById('chatBox');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        function appendMessage(sender, text, isAi = false) {
+            const msg = document.createElement('div');
+            msg.style.padding = '10px';
+            msg.style.borderRadius = '8px';
+            msg.style.maxWidth = '80%';
+            msg.style.alignSelf = isAi ? 'flex-start' : 'flex-end';
+            msg.style.background = isAi ? '#1e3a8a' : '#0f172a';
+            msg.style.color = '#fff';
+
+            msg.innerHTML = `<strong>${sender}:</strong> ${text}`;
+            chatBox.appendChild(msg);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return msg;
+        }
+
+        async function fetchAIResponse(question) {
+            try {
+                const prompt = `You are a helpful study tutor. Keep responses concise and clear: ${question}`;
+                
+                // Puter.js handles AI directly in the browser
+                const response = await puter.ai.chat(prompt);
+                
+                return response.toString().trim();
+
+            } catch (error) {
+                console.error("AI Error:", error);
+                return "Failed to process request. Please try again.";
+            }
+        }
+
+        sendBtn.addEventListener('click', async () => {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            appendMessage('You', text, false);
+            userInput.value = '';
+
+            sendBtn.disabled = true;
+            userInput.disabled = true;
+            const loadingMsg = appendMessage('AI Tutor', 'Thinking...', true);
+
+            const aiReply = await fetchAIResponse(text);
+
+            loadingMsg.innerHTML = `<strong>AI Tutor:</strong> ${aiReply}`;
+            sendBtn.disabled = false;
+            userInput.disabled = false;
+            userInput.focus();
+        });
+
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>

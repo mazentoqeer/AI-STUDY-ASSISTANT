@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistics - AI Study Assistant</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">📊 <span>Study Statistics</span></div>
+        <button onclick="window.location.href='../index.html'">Back to Dashboard</button>
+    </header>
+
+    <main class="container" style="max-width: 800px; margin: 30px auto;">
+        <h2>Your Progress Overview</h2>
+
+        <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 20px;">
+            <div class="card stat-card">
+                <h3>📖 Notes Created</h3>
+                <p id="totalNotesStat" style="font-size: 2rem; font-weight: bold; margin-top: 10px;">0</p>
+            </div>
+
+            <div class="card stat-card">
+                <h3>✅ Tasks Completed</h3>
+                <p id="completedTasksStat" style="font-size: 2rem; font-weight: bold; margin-top: 10px;">0 / 0</p>
+            </div>
+
+            <div class="card stat-card">
+                <h3>📈 Task Progress</h3>
+                <div class="progress-bar" style="background: #e2e8f0; height: 12px; border-radius: 6px; overflow: hidden; margin: 10px 0;">
+                    <div id="progressFillStat" style="background: #4f46e5; height: 100%; width: 0%; transition: width 0.3s ease;"></div>
+                </div>
+                <span id="progressPercentStat">0%</span>
+            </div>
+
+            <div class="card stat-card">
+                <h3>⏲️ Completed Sessions</h3>
+                <p id="timerSessionsStat" style="font-size: 2rem; font-weight: bold; margin-top: 10px;">0</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function calculateStats() {
+            // Fetch stored data
+            const notes = JSON.parse(localStorage.getItem('study_notes') || '[]');
+            const tasks = JSON.parse(localStorage.getItem('app_tasks') || '[]');
+            const completedSessions = parseInt(localStorage.getItem('pomodoro_completed_sessions') || '0', 10);
+
+            // 1. Calculate Notes
+            document.getElementById('totalNotesStat').textContent = notes.length;
+
+            // 2. Calculate Tasks
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(t => t.completed).length;
+            document.getElementById('completedTasksStat').textContent = `${completedTasks} / ${totalTasks}`;
+
+            // 3. Calculate Progress Percentage
+            const percentage = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            document.getElementById('progressFillStat').style.width = `${percentage}%`;
+            document.getElementById('progressPercentStat').textContent = `${percentage}%`;
+
+            // 4. Calculate Pomodoro Sessions
+            document.getElementById('timerSessionsStat').textContent = completedSessions;
+        }
+
+        // Run calculation when page loads
+        document.addEventListener('DOMContentLoaded', calculateStats);
+    </script>
+</body>
+</html>

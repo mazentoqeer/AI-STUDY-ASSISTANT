@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - AI Study Assistant</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">⚙️ <span>Settings</span></div>
+        <button onclick="window.location.href='../index.html'">Back to Dashboard</button>
+    </header>
+
+    <main class="container" style="max-width: 600px; margin: 30px auto;">
+        <section class="card" style="border: 1px solid #000000;">
+            <h2 style="color: #eee6e6;">Account & Data</h2>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+                <button id="resetAppBtn" style="background-color: #ef4444; color: white; padding: 10px; border: none; border-radius: 6px; cursor: pointer;">
+                    🗑️ Reset App Data
+                </button>
+                <button id="logoutBtn" style="background-color: #12ddd3; color: white; padding: 10px; border: none; border-radius: 6px; cursor: pointer;">
+                    🚪 Log Out
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const resetAppBtn = document.getElementById('resetAppBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // Reset App Data
+        resetAppBtn.addEventListener('click', () => {
+            const confirmReset = confirm("Are you sure you want to reset all data? This will clear your notes, tasks, and timer history.");
+            if (confirmReset) {
+                localStorage.clear();
+                alert("App data reset successfully!");
+                window.location.href = '../index.html';
+            }
+        });
+
+        // Log Out
+        logoutBtn.addEventListener('click', () => {
+            const confirmLogout = confirm("Are you sure you want to log out?");
+            if (confirmLogout) {
+                localStorage.removeItem('user_session');
+                alert("Logged out successfully.");
+                window.location.href = '../index.html';
+            }
+        });
+    </script>
+</body>
+</html>

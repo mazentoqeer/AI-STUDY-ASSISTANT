@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes - AI Study Assistant</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">📖 <span>Study Notes</span></div>
+        <button onclick="window.location.href='../index.html'">Back to Dashboard</button>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Add New Note</h2>
+            <input type="text" id="noteTitle" placeholder="Note Title..." style="width:100%; margin-bottom: 10px; padding: 8px;">
+            <textarea id="noteContent" placeholder="Write your note here..." style="width:100%; height:100px; padding: 8px;"></textarea>
+            <button id="saveNoteBtn" style="margin-top: 10px;">Save Note</button>
+        </section>
+
+        <section class="card" style="margin-top: 20px;">
+            <h2>Your Notes</h2>
+            <div id="notesContainer" class="notes-grid"></div>
+        </section>
+    </main>
+
+    <script>
+        const noteTitle = document.getElementById('noteTitle');
+        const noteContent = document.getElementById('noteContent');
+        const saveNoteBtn = document.getElementById('saveNoteBtn');
+        const notesContainer = document.getElementById('notesContainer');
+
+        function loadNotes() {
+            const notes = JSON.parse(localStorage.getItem('study_notes') || '[]');
+            notesContainer.innerHTML = notes.length === 0 ? '<p>No notes saved yet.</p>' : '';
+            
+            notes.forEach((note, index) => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.style.marginBottom = '10px';
+                div.innerHTML = `
+                    <h3>${escapeHtml(note.title)}</h3>
+                    <p>${escapeHtml(note.content)}</p>
+                    <small>${note.date}</small><br>
+                    <button onclick="deleteNote(${index})" style="background:#ef4444; color:white; margin-top:5px;">Delete</button>
+                `;
+                notesContainer.appendChild(div);
+            });
+        }
+
+        saveNoteBtn.addEventListener('click', () => {
+            const title = noteTitle.value.trim();
+            const content = noteContent.value.trim();
+            if (!title || !content) return alert('Please enter both a title and content.');
+
+            const notes = JSON.parse(localStorage.getItem('study_notes') || '[]');
+            notes.push({ title, content, date: new Date().toLocaleDateString() });
+            localStorage.setItem('study_notes', JSON.stringify(notes));
+
+            noteTitle.value = '';
+            noteContent.value = '';
+            loadNotes();
+        });
+
+        function deleteNote(index) {
+            const notes = JSON.parse(localStorage.getItem('study_notes') || '[]');
+            notes.splice(index, 1);
+            localStorage.setItem('study_notes', JSON.stringify(notes));
+            loadNotes();
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+        }
+
+        loadNotes();
+    </script>
+</body>
+</html>
